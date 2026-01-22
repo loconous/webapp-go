@@ -3,9 +3,19 @@
 {{define "body"}}
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1em;">
     <h2>Latest Events</h2>
-    <div style="display: flex; gap: 1em; font-size: 14px;">
-        <span><span style="display: inline-block; width: 10px; height: 10px; background: #10b981; border-radius: 50%; margin-right: 5px;"></span> Audited</span>
-        <span><span style="display: inline-block; width: 10px; height: 10px; background: #ef4444; border-radius: 50%; margin-right: 5px;"></span> Not Audited</span>
+    <div style="display: flex; gap: 0.5em;">
+        <button hx-get="/?filter=all" hx-target="#events-tbody" hx-swap="innerHTML" 
+                style="padding: 0.5em 1em; border: 1px solid #334155; border-radius: 4px; background: {{ if eq .Filter "all" }}#3b82f6{{else}}transparent{{end}}; cursor: pointer;">
+            All Events
+        </button>
+        <button hx-get="/?filter=audited" hx-target="#events-tbody" hx-swap="innerHTML"
+                style="padding: 0.5em 1em; border: 1px solid #334155; border-radius: 4px; background: {{ if eq .Filter "audited" }}#3b82f6{{else}}transparent{{end}}; cursor: pointer;">
+            <span style="display: inline-block; width: 10px; height: 10px; background: #10b981; border-radius: 50%; margin-right: 5px;"></span> Audited
+        </button>
+        <button hx-get="/?filter=unaudited" hx-target="#events-tbody" hx-swap="innerHTML"
+                style="padding: 0.5em 1em; border: 1px solid #334155; border-radius: 4px; background: {{ if eq .Filter "unaudited" }}#3b82f6{{else}}transparent{{end}}; cursor: pointer;">
+            <span style="display: inline-block; width: 10px; height: 10px; background: #ef4444; border-radius: 50%; margin-right: 5px;"></span> Not Audited
+        </button>
     </div>
 </div>
 {{if .Events}}
@@ -18,9 +28,10 @@
             <th>Content</th>
             <th>Created</th>
             <th>Expiration</th>
+            <th>Actions</th>
         </tr>
     </thead>
-    <tbody>
+    <tbody id="events-tbody">
         {{range .Events}}
         <tr>
             <td style="text-align: center;">
@@ -35,16 +46,29 @@
             <td>{{.Content}}</td>
             <td>{{.Created.Format "2006-01-02"}}</td>
             <td>{{.Expiration.Format "2006-01-02"}}</td>
+            <td>
+                {{if not .Audited}}
+                <button hx-get="/events/{{.ID}}/audit" hx-target="body" hx-swap="beforeend"
+                        style="padding: 0.5em 1em; background: #3b82f6; border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 0.875em;">
+                    Audit
+                </button>
+                {{else}}
+                <button hx-get="/events/{{.ID}}/details" hx-target="body" hx-swap="beforeend"
+                        style="padding: 0.5em 1em; background: transparent; border: 1px solid #334155; border-radius: 4px; color: #e2e8f0; cursor: pointer; font-size: 0.875em;">
+                    Details
+                </button>
+                {{end}}
+            </td>
         </tr>
         {{end}}
         {{if .HasMore}}
-        <tr hx-get="/api/events?page={{add .CurrentPage 1}}" hx-trigger="revealed" hx-swap="outerHTML">
-            <td colspan="6" style="text-align: center;">Loading more...</td>
+        <tr hx-get="/api/events?page={{add .CurrentPage 1}}&filter={{.Filter}}" hx-trigger="revealed" hx-swap="outerHTML">
+            <td colspan="7" style="text-align: center;">Loading more...</td>
         </tr>
         {{end}}
     </tbody>
 </table>
 {{else}}
-<p>There's nothing to see here yet!</p>
+<p>No events match your filter.</p>
 {{end}}
 {{end}}

@@ -64,11 +64,27 @@ func home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Get filter parameter
+	filter := r.URL.Query().Get("filter")
+	if filter == "" {
+		filter = "all"
+	}
+
 	// Get page number from query params, default to 1
 	page := 1
 	if p := r.URL.Query().Get("page"); p != "" {
 		if parsed, err := strconv.Atoi(p); err == nil && parsed > 0 {
 			page = parsed
+		}
+	}
+
+	// Filter events based on audit status
+	var filteredEvents []Event
+	for _, event := range events {
+		if filter == "all" ||
+			(filter == "audited" && event.Audited) ||
+			(filter == "unaudited" && !event.Audited) {
+			filteredEvents = append(filteredEvents, event)
 		}
 	}
 
@@ -79,24 +95,49 @@ func home(w http.ResponseWriter, r *http.Request) {
 
 	// Get paginated events
 	var pageEvents []Event
-	if start < len(events) {
-		if end > len(events) {
-			end = len(events)
+	if start < len(filteredEvents) {
+		if end > len(filteredEvents) {
+			end = len(filteredEvents)
 		}
-		pageEvents = events[start:end]
+		pageEvents = filteredEvents[start:end]
 	}
+
+	// Check if this is an HTMX request
+	isHTMX := r.Header.Get("HX-Request") == "true"
 
 	// Prepare template data
 	data := struct {
 		Events      []Event
 		CurrentPage int
 		HasMore     bool
+		Filter      string
 	}{
 		Events:      pageEvents,
 		CurrentPage: page,
-		HasMore:     end < len(events),
+		HasMore:     end < len(filteredEvents),
+		Filter:      filter,
 	}
 
+	// If HTMX request, return only tbody content
+	if isHTMX {
+		w.Header().Set("Content-Type", "text/html")
+		ts, err := template.New("").Funcs(template.FuncMap{
+			"add": func(a, b int) int { return a + b },
+		}).ParseFiles("./ui/html/event-rows.partial.html")
+		if err != nil {
+			log.Println(err.Error())
+			http.Error(w, "Internal Server Error", 500)
+			return
+		}
+		err = ts.ExecuteTemplate(w, "event-rows", data)
+		if err != nil {
+			log.Println(err.Error())
+			http.Error(w, "Internal Server Error", 500)
+		}
+		return
+	}
+
+	// Regular full page render
 	files := []string{
 		"./ui/html/home.page.html",
 		"./ui/html/base.layout.html",
@@ -105,6 +146,7 @@ func home(w http.ResponseWriter, r *http.Request) {
 
 	ts, err := template.New("").Funcs(template.FuncMap{
 		"add": func(a, b int) int { return a + b },
+		"eq":  func(a, b string) bool { return a == b },
 	}).ParseFiles(files...)
 	if err != nil {
 		log.Println(err.Error())
@@ -146,11 +188,27 @@ func createEvent(w http.ResponseWriter, r *http.Request) {
 
 // loadMoreEvents handles HTMX infinite scroll requests
 func loadMoreEvents(w http.ResponseWriter, r *http.Request) {
+	// Get filter parameter
+	filter := r.URL.Query().Get("filter")
+	if filter == "" {
+		filter = "all"
+	}
+
 	// Get page number from query params
 	page := 1
 	if p := r.URL.Query().Get("page"); p != "" {
 		if parsed, err := strconv.Atoi(p); err == nil && parsed > 0 {
 			page = parsed
+		}
+	}
+
+	// Filter events based on audit status
+	var filteredEvents []Event
+	for _, event := range events {
+		if filter == "all" ||
+			(filter == "audited" && event.Audited) ||
+			(filter == "unaudited" && !event.Audited) {
+			filteredEvents = append(filteredEvents, event)
 		}
 	}
 
@@ -161,37 +219,109 @@ func loadMoreEvents(w http.ResponseWriter, r *http.Request) {
 
 	// Get paginated events
 	var pageEvents []Event
-	if start < len(events) {
-		if end > len(events) {
-			end = len(events)
+	if start < len(filteredEvents) {
+		if end > len(filteredEvents) {
+			end = len(filteredEvents)
 		}
-		pageEvents = events[start:end]
+		pageEvents = filteredEvents[start:end]
+	}
+
+	// Prepare template data
+	data := struct {
+		Events      []Event
+		CurrentPage int
+		HasMore     bool
+		Filter      string
+	}{
+		Events:      pageEvents,
+		CurrentPage: page,
+		HasMore:     end < len(filteredEvents),
+		Filter:      filter,
 	}
 
 	// Return HTML fragment for HTMX
 	w.Header().Set("Content-Type", "text/html")
+	ts, err := template.New("").Funcs(template.FuncMap{
+		"add": func(a, b int) int { return a + b },
+	}).ParseFiles("./ui/html/event-rows.partial.html")
+	if err != nil {
+		log.Println(err.Error())
+		http.Error(w, "Internal Server Error", 500)
+		return
+	}
+	err = ts.ExecuteTemplate(w, "event-rows", data)
+	if err != nil {
+		log.Println(err.Error())
+		http.Error(w, "Internal Server Error", 500)
+	}
+}
 
-	for _, event := range pageEvents {
-		auditBadge := `<span style="display: inline-block; width: 12px; height: 12px; background: #ef4444; border-radius: 50%;" title="Not Audited"></span>`
-		if event.Audited {
-			auditBadge = `<span style="display: inline-block; width: 12px; height: 12px; background: #10b981; border-radius: 50%;" title="Audited"></span>`
+// eventActions handles both audit modal and event details modal
+func eventActions(w http.ResponseWriter, r *http.Request) {
+	// Extract event ID and action from URL path
+	var eventID int
+	var action string
+	
+	// Try /events/{id}/audit pattern
+	n, _ := fmt.Sscanf(r.URL.Path, "/events/%d/audit", &eventID)
+	if n == 1 {
+		action = "audit"
+	} else {
+		// Try /events/{id}/details pattern
+		n, _ = fmt.Sscanf(r.URL.Path, "/events/%d/details", &eventID)
+		if n == 1 {
+			action = "details"
 		}
-		fmt.Fprintf(w, `<tr>
-			<td style="text-align: center;">%s</td>
-			<td>%d</td>
-			<td>%s</td>
-			<td>%s</td>
-			<td>%s</td>
-			<td>%s</td>
-		</tr>`, auditBadge, event.ID, event.Title, event.Content,
-			event.Created.Format("2006-01-02"),
-			event.Expiration.Format("2006-01-02"))
+	}
+	
+	if action == "" {
+		http.NotFound(w, r)
+		return
 	}
 
-	// Add the next page trigger if there are more events
-	if end < len(events) {
-		fmt.Fprintf(w, `<tr hx-get="/api/events?page=%d" hx-trigger="revealed" hx-swap="outerHTML">
-			<td colspan="6" style="text-align: center;">Loading more...</td>
-		</tr>`, page+1)
+	// Find the event
+	var event *Event
+	for i := range events {
+		if events[i].ID == eventID {
+			event = &events[i]
+			break
+		}
+	}
+
+	if event == nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	// Prepare template data
+	data := struct {
+		Event *Event
+	}{
+		Event: event,
+	}
+
+	w.Header().Set("Content-Type", "text/html")
+	
+	// Render appropriate template based on action
+	var templateFile, templateName string
+	if action == "audit" {
+		templateFile = "./ui/html/audit-modal.partial.html"
+		templateName = "audit-modal"
+	} else {
+		templateFile = "./ui/html/event-details.partial.html"
+		templateName = "event-details"
+	}
+	
+	ts, err := template.ParseFiles(templateFile)
+	if err != nil {
+		log.Println(err.Error())
+		http.Error(w, "Internal Server Error", 500)
+		return
+	}
+
+	err = ts.ExecuteTemplate(w, templateName, data)
+	if err != nil {
+		log.Println(err.Error())
+		http.Error(w, "Internal Server Error", 500)
 	}
 }

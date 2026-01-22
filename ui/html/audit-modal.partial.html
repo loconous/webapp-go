@@ -1,0 +1,86 @@
+{{define "audit-modal"}}
+<div id="audit-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+    <div style="background: #1e293b; border: 1px solid #334155; border-radius: 8px; width: 90%; max-width: 900px; max-height: 80vh; overflow: hidden; display: flex; flex-direction: column;">
+        <!-- Modal Header -->
+        <div style="padding: 1.5em; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; color: #e2e8f0;">Audit Event #{{.Event.ID}}</h3>
+            <button onclick="document.getElementById('audit-modal').remove()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.5em; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+        </div>
+        
+        <!-- Modal Body -->
+        <div style="display: flex; flex: 1; overflow: hidden;">
+            <!-- Left Side - Event Details -->
+            <div style="flex: 1; padding: 1.5em; border-right: 1px solid #334155; overflow-y: auto;">
+                <h4 style="color: #e2e8f0; margin-top: 0; margin-bottom: 1em;">Event Details</h4>
+                
+                <div style="margin-bottom: 1.5em;">
+                    <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Title</label>
+                    <div style="color: #e2e8f0; font-weight: 500;">{{.Event.Title}}</div>
+                </div>
+                
+                <div style="margin-bottom: 1.5em;">
+                    <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Content</label>
+                    <div style="color: #e2e8f0; line-height: 1.6;">{{.Event.Content}}</div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em;">
+                    <div>
+                        <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Created</label>
+                        <div style="color: #e2e8f0;">{{.Event.Created.Format "2006-01-02 15:04"}}</div>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Expiration</label>
+                        <div style="color: #e2e8f0;">{{.Event.Expiration.Format "2006-01-02 15:04"}}</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5em;">
+                    <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Event ID</label>
+                    <div style="color: #e2e8f0; font-family: monospace;">{{.Event.ID}}</div>
+                </div>
+            </div>
+            
+            <!-- Right Side - Audit Form -->
+            <div style="flex: 1; padding: 1.5em; overflow-y: auto;">
+                <h4 style="color: #e2e8f0; margin-top: 0; margin-bottom: 1em;">Audit Decision</h4>
+                
+                <form id="audit-form" style="display: flex; flex-direction: column; height: 100%;">
+                    <div style="margin-bottom: 1.5em;">
+                        <label style="display: block; color: #e2e8f0; margin-bottom: 0.75em; font-weight: 500;">Decision</label>
+                        <div style="display: flex; gap: 1em;">
+                            <label style="display: flex; align-items: center; cursor: pointer; padding: 0.75em 1.25em; border: 2px solid #334155; border-radius: 6px; flex: 1; transition: all 0.2s;">
+                                <input type="radio" name="decision" value="approve" style="margin-right: 0.5em;" required>
+                                <span style="color: #e2e8f0;">✓ Approve</span>
+                            </label>
+                            <label style="display: flex; align-items: center; cursor: pointer; padding: 0.75em 1.25em; border: 2px solid #334155; border-radius: 6px; flex: 1; transition: all 0.2s;">
+                                <input type="radio" name="decision" value="reject" style="margin-right: 0.5em;" required>
+                                <span style="color: #e2e8f0;">✗ Reject</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5em; flex: 1; display: flex; flex-direction: column;">
+                        <label style="display: block; color: #e2e8f0; margin-bottom: 0.75em; font-weight: 500;">Comments</label>
+                        <textarea name="comments" rows="6" placeholder="Enter your audit notes and comments here..." 
+                                  style="flex: 1; padding: 0.75em; background: #0f172a; border: 1px solid #334155; border-radius: 6px; color: #e2e8f0; resize: vertical; font-family: inherit; min-height: 120px;" 
+                                  required></textarea>
+                        <small style="color: #94a3b8; margin-top: 0.5em;">Please provide detailed reasoning for your decision</small>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1em; margin-top: auto;">
+                        <button type="button" onclick="document.getElementById('audit-modal').remove()" 
+                                style="flex: 1; padding: 0.75em 1.5em; background: transparent; border: 1px solid #334155; border-radius: 6px; color: #e2e8f0; cursor: pointer; font-weight: 500;">
+                            Cancel
+                        </button>
+                        <button type="submit" 
+                                style="flex: 1; padding: 0.75em 1.5em; background: #3b82f6; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: 500;">
+                            Submit Audit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}

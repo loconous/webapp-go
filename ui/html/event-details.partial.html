@@ -1,0 +1,57 @@
+{{define "event-details"}}
+<div id="details-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+    <div style="background: #1e293b; border: 1px solid #334155; border-radius: 8px; width: 90%; max-width: 600px; max-height: 80vh; overflow: hidden; display: flex; flex-direction: column;">
+        <!-- Modal Header -->
+        <div style="padding: 1.5em; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; color: #e2e8f0;">Event Details #{{.Event.ID}}</h3>
+            <button onclick="document.getElementById('details-modal').remove()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.5em; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+        </div>
+        
+        <!-- Modal Body -->
+        <div style="padding: 1.5em; overflow-y: auto; flex: 1;">
+            <div style="margin-bottom: 1.5em;">
+                <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Status</label>
+                <div style="display: flex; align-items: center; gap: 0.5em;">
+                    <span style="display: inline-block; width: 12px; height: 12px; background: #10b981; border-radius: 50%;"></span>
+                    <span style="color: #10b981; font-weight: 500;">Audited</span>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 1.5em;">
+                <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Title</label>
+                <div style="color: #e2e8f0; font-weight: 500; font-size: 1.125em;">{{.Event.Title}}</div>
+            </div>
+            
+            <div style="margin-bottom: 1.5em;">
+                <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Content</label>
+                <div style="color: #e2e8f0; line-height: 1.6;">{{.Event.Content}}</div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; margin-bottom: 1.5em;">
+                <div>
+                    <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Created</label>
+                    <div style="color: #e2e8f0;">{{.Event.Created.Format "2006-01-02 15:04"}}</div>
+                </div>
+                
+                <div>
+                    <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Expiration</label>
+                    <div style="color: #e2e8f0;">{{.Event.Expiration.Format "2006-01-02 15:04"}}</div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 1.5em;">
+                <label style="display: block; color: #94a3b8; font-size: 0.875em; margin-bottom: 0.5em;">Event ID</label>
+                <div style="color: #e2e8f0; font-family: monospace;">{{.Event.ID}}</div>
+            </div>
+        </div>
+        
+        <!-- Modal Footer -->
+        <div style="padding: 1.5em; border-top: 1px solid #334155;">
+            <button onclick="document.getElementById('details-modal').remove()" 
+                    style="width: 100%; padding: 0.75em 1.5em; background: #3b82f6; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: 500;">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+{{end}}
