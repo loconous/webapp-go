@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -261,20 +262,27 @@ func eventActions(w http.ResponseWriter, r *http.Request) {
 	// Extract event ID and action from URL path
 	var eventID int
 	var action string
-	
-	// Try /events/{id}/audit pattern
-	n, _ := fmt.Sscanf(r.URL.Path, "/events/%d/audit", &eventID)
-	if n == 1 {
-		action = "audit"
-	} else {
-		// Try /events/{id}/details pattern
-		n, _ = fmt.Sscanf(r.URL.Path, "/events/%d/details", &eventID)
+
+	path := r.URL.Path
+	log.Printf("Received request for path: %s", path)
+
+	// Check suffix first to determine action
+	if strings.HasSuffix(path, "/audit") {
+		n, _ := fmt.Sscanf(path, "/events/%d/audit", &eventID)
+		if n == 1 {
+			action = "audit"
+			log.Printf("Matched audit action for event ID: %d", eventID)
+		}
+	} else if strings.HasSuffix(path, "/details") {
+		n, _ := fmt.Sscanf(path, "/events/%d/details", &eventID)
 		if n == 1 {
 			action = "details"
+			log.Printf("Matched details action for event ID: %d", eventID)
 		}
 	}
-	
+
 	if action == "" {
+		log.Printf("No action matched for path: %s", path)
 		http.NotFound(w, r)
 		return
 	}
@@ -289,6 +297,7 @@ func eventActions(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if event == nil {
+		log.Printf("Event not found with ID: %d", eventID)
 		http.NotFound(w, r)
 		return
 	}
@@ -301,17 +310,19 @@ func eventActions(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "text/html")
-	
+
 	// Render appropriate template based on action
 	var templateFile, templateName string
 	if action == "audit" {
 		templateFile = "./ui/html/audit-modal.partial.html"
 		templateName = "audit-modal"
+		log.Printf("Rendering audit modal for event %d", eventID)
 	} else {
 		templateFile = "./ui/html/event-details.partial.html"
 		templateName = "event-details"
+		log.Printf("Rendering details modal for event %d", eventID)
 	}
-	
+
 	ts, err := template.ParseFiles(templateFile)
 	if err != nil {
 		log.Println(err.Error())

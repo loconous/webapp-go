@@ -11,7 +11,7 @@ func main() {
 	mux.HandleFunc("/events", showEvents)
 	mux.HandleFunc("/events/create", createEvent)
 	mux.HandleFunc("/api/events", loadMoreEvents) // HTMX infinite scroll endpoint
-	mux.HandleFunc("/events/", eventActions)       // Audit modal and details endpoint
+	mux.HandleFunc("/events/", eventActions)      // Audit modal and details endpoint
 
 	fileServer := http.FileServer(http.Dir("./ui/static/"))
 	mux.Handle("/static/", http.StripPrefix("/static", fileServer))
