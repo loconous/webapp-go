@@ -1,0 +1,50 @@
+{{template "base" .}}
+{{define "title"}}Home{{end}}
+{{define "body"}}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1em;">
+    <h2>Latest Events</h2>
+    <div style="display: flex; gap: 1em; font-size: 14px;">
+        <span><span style="display: inline-block; width: 10px; height: 10px; background: #10b981; border-radius: 50%; margin-right: 5px;"></span> Audited</span>
+        <span><span style="display: inline-block; width: 10px; height: 10px; background: #ef4444; border-radius: 50%; margin-right: 5px;"></span> Not Audited</span>
+    </div>
+</div>
+{{if .Events}}
+<table>
+    <thead>
+        <tr>
+            <th>Status</th>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Content</th>
+            <th>Created</th>
+            <th>Expiration</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{range .Events}}
+        <tr>
+            <td style="text-align: center;">
+                {{if .Audited}}
+                <span style="display: inline-block; width: 12px; height: 12px; background: #10b981; border-radius: 50%;" title="Audited"></span>
+                {{else}}
+                <span style="display: inline-block; width: 12px; height: 12px; background: #ef4444; border-radius: 50%;" title="Not Audited"></span>
+                {{end}}
+            </td>
+            <td>{{.ID}}</td>
+            <td>{{.Title}}</td>
+            <td>{{.Content}}</td>
+            <td>{{.Created.Format "2006-01-02"}}</td>
+            <td>{{.Expiration.Format "2006-01-02"}}</td>
+        </tr>
+        {{end}}
+        {{if .HasMore}}
+        <tr hx-get="/api/events?page={{add .CurrentPage 1}}" hx-trigger="revealed" hx-swap="outerHTML">
+            <td colspan="6" style="text-align: center;">Loading more...</td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{else}}
+<p>There's nothing to see here yet!</p>
+{{end}}
+{{end}}

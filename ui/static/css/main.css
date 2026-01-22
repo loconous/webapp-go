@@ -1,0 +1,315 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    font-family: "Ubuntu Mono", monospace;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    line-height: 1.5;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    overflow-y: scroll;
+}
+
+header, nav, section, footer {
+    padding: 2px calc((100% - 800px) / 2) 0;
+}
+
+section {
+    margin-top: 54px;
+    margin-bottom: 54px;
+    min-height: calc(100vh - 345px);
+    overflow: auto;
+}
+
+h1 a {
+    font-size: 36px;
+    font-weight: bold;
+    background-image: url("/static/img/logo.png");
+    background-repeat: no-repeat;
+    background-position: 0px 0px;
+    height: 36px;
+    padding-left: 50px;
+    position: relative;
+}
+
+h1 a:hover {
+    text-decoration: none;
+    color: #60a5fa;
+}
+
+h2 {
+    font-size: 22px;
+    margin-bottom: 36px;
+    position: relative;
+    top: -9px;
+}
+
+a {
+    color: #60a5fa;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+}
+
+textarea, input:not([type="submit"]) {
+    font-size: 18px;
+    font-family: "Ubuntu Mono", monospace;
+}
+
+header {
+    background-image: -webkit-linear-gradient(left, #1e293b, #1e293b 25%, #4c1d95 25%, #4c1d95 35%, #1e40af 35%, #1e40af 45%, #0d9488 45%, #0d9488 55%, #0891b2 55%, #0891b2 65%, #0e7490 65%, #0e7490 75%, #075985 85%, #075985 85%, #0c4a6e 85%, #0c4a6e 100%);
+    background-image: -moz-linear-gradient(left, #1e293b, #1e293b 25%, #4c1d95 25%, #4c1d95 35%, #1e40af 35%, #1e40af 45%, #0d9488 45%, #0d9488 55%, #0891b2 55%, #0891b2 65%, #0e7490 65%, #0e7490 75%, #075985 85%, #075985 85%, #0c4a6e 85%, #0c4a6e 100%);
+    background-image: -ms-linear-gradient(left, #1e293b, #1e293b 25%, #4c1d95 25%, #4c1d95 35%, #1e40af 35%, #1e40af 45%, #0d9488 45%, #0d9488 55%, #0891b2 55%, #0891b2 65%, #0e7490 65%, #0e7490 75%, #075985 85%, #075985 85%, #0c4a6e 85%, #0c4a6e 100%);
+    background-image: linear-gradient(to right, #1e293b, #1e293b 25%, #4c1d95 25%, #4c1d95 35%, #1e40af 35%, #1e40af 45%, #0d9488 45%, #0d9488 55%, #0891b2 55%, #0891b2 65%, #0e7490 65%, #0e7490 75%, #075985 85%, #075985 85%, #0c4a6e 85%, #0c4a6e 100%);
+    background-size: 100% 6px;
+    background-repeat: no-repeat;
+    border-bottom: 1px solid #334155;
+    overflow: auto;
+    padding-top: 33px;
+    padding-bottom: 27px;
+    text-align: center;
+}
+
+header a {
+    color: #e2e8f0;
+    text-decoration: none;
+}
+
+nav {
+    border-bottom: 1px solid #334155;
+    padding-top: 17px;
+    padding-bottom: 15px;
+    background: #1e293b;
+    height: 60px;
+    color: #94a3b8;
+}
+
+nav a {
+    margin-right: 1.5em;
+    display: inline-block;
+}
+
+nav form {
+    display: inline-block;
+    margin-left: 1.5em;
+}
+
+nav div {
+    width: 50%;
+    float: left;
+}
+
+nav div:last-child {
+    text-align: right;
+}
+
+nav div:last-child a {
+    margin-left: 1.5em;
+    margin-right: 0;
+}
+
+nav a.live {
+    color: #e2e8f0;
+    cursor: default;
+}
+
+nav a.live:hover {
+    text-decoration: none;
+}
+
+nav a.live:after {
+    content: '';
+    display: block;
+    position: relative;
+    left: calc(50% - 7px);
+    top: 9px;
+    width: 14px;
+    height: 14px;
+    background: #1e293b;
+    border-left: 1px solid #334155;
+    border-bottom: 1px solid #334155;
+    -moz-transform: rotate(45deg);
+    -webkit-transform: rotate(-45deg);
+}
+
+a.button, input[type="submit"] {
+    background-color: #3b82f6;
+    border-radius: 3px;
+    color: #FFFFFF;
+    padding: 18px 27px;
+    border: none;
+    display: inline-block;
+    margin-top: 18px;
+    font-weight: 700;
+}
+
+a.button:hover, input[type="submit"]:hover {
+    background-color: #2563eb;
+    color: #FFFFFF;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+form div {
+    margin-bottom: 18px;
+}
+
+form div:last-child {
+    border-top: 1px dashed #334155;
+}
+
+form input[type="radio"] {
+    position: relative;
+    top: 2px;
+    margin-left: 18px;
+}
+
+form input[type="text"], form input[type="password"], form input[type="email"] {
+    padding: 0.75em 18px;
+    width: 100%;
+}
+
+form input[type=text], form input[type="password"], form input[type="email"], textarea {
+    color: #e2e8f0;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 3px;
+}
+
+form label {
+    display: inline-block;
+    margin-bottom: 9px;
+}
+
+.error {
+    color: #f87171;
+    font-weight: bold;
+    display: block;
+}
+
+.error + textarea, .error + input {
+    border-color: #ef4444 !important;
+    border-width: 2px !important;
+}
+
+textarea {
+    padding: 18px;
+    width: 100%;
+    height: 266px;
+}
+
+button {
+    background: none;
+    padding: 0;
+    border: none;
+    color: #60a5fa;
+    text-decoration: none;
+}
+
+button:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.snippet {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 3px;
+}
+
+.snippet pre {
+    padding: 18px;
+    border-top: 1px solid #334155;
+    border-bottom: 1px solid #334155;
+}
+
+.snippet .metadata {
+    background-color: #0f172a;
+    color: #94a3b8;
+    padding: 0.75em 18px;
+    overflow: auto;
+}
+
+.snippet .metadata span {
+    float: right;
+}
+
+.snippet .metadata strong {
+    color: #e2e8f0;
+}
+
+.snippet .metadata time {
+    display: inline-block;
+}
+
+.snippet .metadata time:first-child {
+    float: left;
+}
+
+.snippet .metadata time:last-child {
+    float: right;
+}
+
+div.flash {
+    color: #FFFFFF;
+    font-weight: bold;
+    background-color: #1e40af;
+    padding: 18px;
+    margin-bottom: 36px;
+    text-align: center;
+}
+
+div.error {
+    color: #FFFFFF;
+    background-color: #dc2626;
+    padding: 18px;
+    margin-bottom: 36px;
+    font-weight: bold;
+    text-align: center;
+}
+
+table {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+td, th {
+    text-align: left;
+    padding: 9px 18px;
+}
+
+th:last-child, td:last-child {
+    text-align: right;
+    color: #94a3b8;
+}
+
+tr {
+    border-bottom: 1px solid #334155;
+}
+
+tr:nth-child(2n) {
+    background-color: #0f172a;
+}
+
+footer {
+    border-top: 1px solid #334155;
+    padding-top: 17px;
+    padding-bottom: 15px;
+    background: #1e293b;
+    height: 60px;
+    color: #94a3b8;
+    text-align: center;
+}
